@@ -5,12 +5,11 @@
  * the oink action context. Its URL is "#agent-prompt": a page-local no-op
  * that the palette or page-action link sets before this script opens the
  * copy-prompt modal and clears the hash so the action can fire again. Paste
- * the prompt into Claude Code or Codex: the agent clones the repo, reads the
- * README plus the scripts, shortcodes, and manifests in the tree, reports
- * what the field manual can do, and
- * asks the reader what to do next. The prompt deliberately points the
- * agent at README.md as the source of truth for setup, so the
- * instructions live in one place.
+ * the prompt into Claude Code or Codex: the agent clones the repo, reads the README and the manual's markdown,
+ * reports what it covers, and asks the reader what to do next. The prompt
+ * tells the agent to read content directly and to build or serve only when
+ * a task needs rendered output; README.md stays the source of truth for the
+ * cases that do.
  *
  * The clone URL comes from the __TD_AGENT_SETUP__ blob the body-end hook
  * injects (params.github_repo), the same pattern chat.js uses for
@@ -29,30 +28,28 @@
   var CLONE_DIR = REPO.split('/').pop();
 
   var PROMPT =
-    "Set up the CAI Field Manual prototype so it is ready to work on, then " +
-    "orient me in it.\n\n" +
-    "1. Clone the repository:\n" +
+    "This repo is a CAI Field Manual: hands-on field notes shipped as a Hugo " +
+    "docs site. The manual is plain markdown; you never need to install Hugo " +
+    "or run a dev server to read it or answer from it.\n\n" +
+    "1. Clone and enter the repo:\n" +
     "   git clone " + CLONE_URL + "\n" +
     "   cd " + CLONE_DIR + "\n\n" +
-    "2. Read the \"Clone and render locally\" section of README.md and " +
-    "follow it — prerequisites, dev server, everything it says.\n\n" +
-    "3. Read through the repository: content/ (field manuals, doctrine,\n" +
-    "   chat, potential-improvements), data/home.yaml, hugo.yaml\n" +
-    "   (site config incl. variants/customize), .github/workflows/, plus\n" +
-    "   the Shell module for chrome (layouts, assets, static, scripts —\n" +
-    "   fetched via `hugo mod get`; see README \"Where things live\").\n\n" +
-    "4. Report what this field manual can do: the manuals it contains, how " +
-    "the display-option filtering and the Customize page work, the " +
-    "agent-facing outputs (per-page markdown, llms.txt, print bundles), and " +
-    "how a new manual is added.\n\n" +
-    "5. Then stop and ask me what I want to do next — do not start editing " +
-    "anything.";
+    "2. Read README.md: it maps the repo (manual location, display options,\n" +
+    "   customize tokens, how changes are verified).\n\n" +
+    "3. Skim the chapter indexes in content/hello-world/ so you know what the\n" +
+    "   manual covers; read deeper only when a task needs it.\n\n" +
+    "4. Work from the markdown: answer questions from it and run its\n" +
+    "   commands/scripts when I ask. Build or serve the site only if a task\n" +
+    "   needs rendered output or visual proof (then follow README's\n" +
+    "   \"Publication gate\").\n\n" +
+    "5. Tell me in a few bullets what this manual covers, then ask what I\n" +
+    "   want to do next. Change nothing until I say so.";
 
   var TRIGGER_HASH = '#agent-prompt';
   var MODAL_TITLE = 'Feed this to your AI Agent';
   var HINT = 'Paste this into Claude Code or Codex. The agent clones the ' +
-    'repository, reads the README and the code, reports what the manual ' +
-    'can do, and asks what to do next.';
+    'repository, reads the manual\'s markdown, reports what it covers, ' +
+    'and asks what to do next.';
   var COPIED = 'Copied';
 
   function dialogElement() {
