@@ -1,27 +1,25 @@
 {{- /* Slide: a large centered "fake slide" — markdown-editable replacement for
      hand-drawn SVGs. Text lives as real markdown, so the markdown/LLMSFULL
-     outputs stay machine-readable.
+     outputs stay machine-readable. Like variant, it uses angle-bracket form:
+     headings inside are RenderString-isolated and don't enter page TOC/Fragments.
+     (Percent-form {{% %} would page-level them into TOC — unlike steps which wants that.)
+     Blank lines around .Inner required per oink bin/check-components.py:389.
 
      Usage:
-       {{% slide %}}
-       # Title
+       {{< slide >}}
+       ## Title (.slide-title)
        Optional body, lists, etc.
-       {{% /slide %}}
+       {{< /slide >}}
 
-     Percent form (%): Goldmark renders the body at the page level, so
-     the shortcode just wraps .Inner in a div — mirror steps.html.
-     See oink bin/check-components.py:389: .Inner must be surrounded by
-     blank lines.
-
-     HTML/print: .td-slide wrapper styled in _styles_project.scss.
-     Markdown (LLMSFULL): plain body, no wrapper. */ -}}
+     HTML: .td-slide via render-block; non-HTML: plain body. */ -}}
 {{- $format := lower (.Page.Store.Get "tdOutputFormat" | default "html") -}}
 {{- if eq $format "markdown" -}}
-{{ .Inner }}
+{{ .InnerDeindent }}
 {{- else -}}
+{{- $scope := printf "slide-%s" (partial "content/shortcode-ordinal.html" .) -}}
 <div class="td-slide">
 
-{{ .Inner }}
+{{ partial "content/render-block.html" (dict "page" $.Page "scope" $scope "content" .InnerDeindent "origin" (printf "shortcode %q at %s" .Name .Position)) }}
 
 </div>
 {{- end -}}
