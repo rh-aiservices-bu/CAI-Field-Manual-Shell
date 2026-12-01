@@ -1,0 +1,21 @@
+{{- /* Slide: a large centered "fake slide" — markdown-editable replacement for
+     hand-drawn SVGs. Text lives as real markdown, so the markdown/LLMSFULL
+     outputs stay machine-readable.
+
+     Usage:
+       {{% slide %}}
+       # Title
+       Optional body, lists, etc.
+       {{% /slide %}}
+
+     HTML: renders the body as markdown via render-block (namespaced code ids),
+     wrapped in .td-slide and styled in _styles_project.scss.
+     Non-HTML (markdown/LLMSFULL/print): renders the body as plain markdown,
+     no wrapper. */ -}}
+{{- $format := lower ($.Page.Store.Get "tdOutputFormat" | default "html") -}}
+{{- if eq $format "html" -}}
+{{- $scope := printf "slide-%s" (partial "content/shortcode-ordinal.html" .) -}}
+<div class="td-slide">{{ partial "content/render-block.html" (dict "page" $.Page "scope" $scope "content" .InnerDeindent "origin" (printf "shortcode %q at %s" .Name .Position)) }}</div>
+{{- else -}}
+{{ .InnerDeindent }}
+{{- end -}}

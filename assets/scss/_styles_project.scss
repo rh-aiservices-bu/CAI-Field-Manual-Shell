@@ -278,3 +278,80 @@ code.td-customize-token {
 :where(.td-content) :is(.td-gallery__image, .td-gallery__item img, .td-gallery__link img) {
   border: 0;
 }
+
+// Slide: large centered "fake slide" — markdown-friendly replacement for
+// hand-drawn SVGs. Uses theme-safe tokens only (var(--bs-*)), so it
+// adapts to paper/slate/ink/terminal and light/dark. Structure-free:
+// authors write real markdown (#, ##, p, hr, del, lists); style maps
+// those elements to the slide look (centered, scaled, muted captions).
+.td-slide {
+  text-align: center;
+  padding: 2.5rem 1.25rem;
+  margin: 1rem 0 1.5rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: .5rem;
+  background: var(--bs-body-bg);
+  color: var(--bs-body-color);
+}
+
+.td-slide h1 {
+  font-family: var(--td-font-heading, inherit);
+  font-size: clamp(2rem, 6vw, 4.25rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: .04em;
+  margin: 0 0 .5rem;
+}
+
+.td-slide h2 {
+  font-family: var(--td-font-heading, inherit);
+  font-size: clamp(1.5rem, 4vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.15;
+  margin: 0;
+}
+
+.td-slide h3 {
+  font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+  font-weight: 600;
+  line-height: 1.3;
+  margin: .75rem 0 0;
+}
+
+.td-slide p {
+  font-size: clamp(1rem, 2vw, 1.15rem);
+  line-height: 1.5;
+  opacity: .85;
+  margin: .75rem 0 0;
+}
+
+// Accent rule: bare <hr> becomes the short red line the SVGs had.
+.td-slide hr {
+  width: 10rem;
+  max-width: 40%;
+  margin: 1.1rem auto;
+  border: 0;
+  border-top: 4px solid #ee0000;
+  opacity: 1;
+}
+
+// Strikethrough for the "old" line (~~text~~).
+.td-slide del {
+  opacity: .5;
+  text-decoration-thickness: .18em;
+}
+
+// Tighter list/blockquote if an author uses them inside a slide.
+.td-slide ul,
+.td-slide ol {
+  display: inline-block;
+  text-align: left;
+  margin: .75rem 0 0;
+}
+
+@media print {
+  .td-slide {
+    break-inside: avoid;
+    border-color: #bbb;
+  }
+}
