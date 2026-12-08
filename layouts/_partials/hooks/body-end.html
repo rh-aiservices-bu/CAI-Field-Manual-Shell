@@ -24,3 +24,10 @@
 {{- $agentSetupJs := resources.Get "js/agent-setup.js" }}
 {{- if hugo.IsProduction }}{{ $agentSetupJs = $agentSetupJs | minify | fingerprint }}{{ end }}
 <script src="{{ $agentSetupJs.RelPermalink }}" defer></script>
+{{- /* Sidebar fold persistence (assets/js/sidebar-persist.js). One JSON map
+     under td-sidebar-fold:v1 (full {id: expanded} from user toggles). Inert
+     on print/taxonomy pages — JS guards on #td-sidebar-menu and
+     OinkSidebar. Persists via localStorage like td-variant:v1 does. */ -}}
+{{- $sidebarPersistJs := resources.Get "js/sidebar-persist.js" }}
+{{- if hugo.IsProduction }}{{ $sidebarPersistJs = $sidebarPersistJs | minify | fingerprint }}{{ end }}
+<script src="{{ $sidebarPersistJs.RelPermalink }}" defer></script>
