@@ -1,0 +1,79 @@
+name: Validate PR against Hello-World (canary)
+
+on:
+  pull_request:
+
+concurrency:
+  group: shell-pr-validation-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  GO_VERSION: 1.27.3
+  HUGO_VERSION: "0.168.0"
+  GOWORK: off
+  HUGO_CACHEDIR: ${{ github.workspace }}/.hugo_cache
+  # Same mechanism as the local hugo.work replacement documented in Shell's
+  # AGENTS.md: a real Go workspace replace, so dependency versions (e.g.
+  # oink) still resolve from Hello-World's own go.mod via MVS. The Hugo-level
+  # HUGO_MODULE_REPLACEMENTS override bypasses go.mod entirely and re-fetches
+  # latest for anything not pinned in hugo.yaml — do not use it here.
+  HUGO_MODULE_WORKSPACE: hugo.work
+
+jobs:
+  canary-build:
+    name: Build Hello-World against this PR
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out Hello-World
+        uses: actions/checkout@v7
+        with:
+          repository: rh-aiservices-bu/CAI-Field-Manual-Hello-World
+          ref: main
+          fetch-depth: 0
+
+      - name: Check out this PR's shell working tree
+        uses: actions/checkout@v7
+        with:
+          path: shell
+
+      - name: Write hugo.work
+        run: |
+          cat > hugo.work <<'EOF'
+          go 1.27.3
+
+          use .
+
+          replace github.com/rh-aiservices-bu/CAI-Field-Manual-Shell => ./shell
+          EOF
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          check-latest: true
+          cache-dependency-path: go.sum
+
+      - name: Install Hugo Extended
+        uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: ${{ env.HUGO_VERSION }}
+          extended: true
+
+      - name: Install Dart Sass
+        run: npm install -g sass-embedded@1.109.0
+
+      - name: Record build tool versions
+        run: |
+          go version
+          hugo version
+          sass --version
+
+      - name: Download OINK
+        run: go mod download
+
+      # Same gate Hello-World runs on its own PRs/pushes, but against this
+      # Shell PR's working tree instead of Hello-World's pinned commit.
+      - name: Publication gate
+        run: shell/scripts/publication-gate.sh
