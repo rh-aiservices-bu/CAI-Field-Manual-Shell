@@ -17,7 +17,10 @@ env:
   # version/commit — Hugo's module-replacement mechanism, same idea as the
   # hugo.work replace used for local verification (see AGENTS.md), but
   # pointed at the checked-out PR ref instead of a sibling clone.
-  HUGO_MODULE_REPLACEMENTS: "github.com/rh-aiservices-bu/CAI-Field-Manual-Shell -> ./shell"
+  # Hugo resolves this path relative to themesDir (default "themes"), not
+  # the project root — so a sibling checkout at <workspace>/shell needs
+  # "../shell", not "./shell".
+  HUGO_MODULE_REPLACEMENTS: "github.com/rh-aiservices-bu/CAI-Field-Manual-Shell -> ../shell"
 
 jobs:
   canary-build:
