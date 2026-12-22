@@ -11,16 +11,13 @@ env:
   GO_VERSION: 1.27.3
   HUGO_VERSION: "0.168.0"
   GOWORK: off
-  HUGO_MODULE_WORKSPACE: off
   HUGO_CACHEDIR: ${{ github.workspace }}/.hugo_cache
-  # Build Hello-World against this PR's working tree, not a resolved
-  # version/commit — Hugo's module-replacement mechanism, same idea as the
-  # hugo.work replace used for local verification (see AGENTS.md), but
-  # pointed at the checked-out PR ref instead of a sibling clone.
-  # Hugo resolves this path relative to themesDir (default "themes"), not
-  # the project root — so a sibling checkout at <workspace>/shell needs
-  # "../shell", not "./shell".
-  HUGO_MODULE_REPLACEMENTS: "github.com/rh-aiservices-bu/CAI-Field-Manual-Shell -> ../shell"
+  # Same mechanism as the local hugo.work replacement documented in Shell's
+  # AGENTS.md: a real Go workspace replace, so dependency versions (e.g.
+  # oink) still resolve from Hello-World's own go.mod via MVS. The Hugo-level
+  # HUGO_MODULE_REPLACEMENTS override bypasses go.mod entirely and re-fetches
+  # latest for anything not pinned in hugo.yaml — do not use it here.
+  HUGO_MODULE_WORKSPACE: hugo.work
 
 jobs:
   canary-build:
@@ -40,6 +37,16 @@ jobs:
         uses: actions/checkout@v7
         with:
           path: shell
+
+      - name: Write hugo.work
+        run: |
+          cat > hugo.work <<'EOF'
+          go 1.27.3
+
+          use .
+
+          replace github.com/rh-aiservices-bu/CAI-Field-Manual-Shell => ./shell
+          EOF
 
       - name: Set up Go
         uses: actions/setup-go@v7
